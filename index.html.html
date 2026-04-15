@@ -1,0 +1,1074 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Daily Task Planner · Apr–Jul 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,300;0,400;0,500;1,400&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --bg: #0f0f11;
+  --bg2: #18181c;
+  --bg3: #1f1f25;
+  --border: #2a2a33;
+  --border2: #333340;
+  --text: #e8e8f0;
+  --text2: #8888a0;
+  --text3: #55556a;
+  --accent: #a78bfa;
+  --accent-dim: #2d2440;
+  --green: #34d399;
+  --orange: #fb923c;
+  --blue: #60a5fa;
+  --red: #f87171;
+  --amber: #fbbf24;
+
+  --cat-fitness: #34d399;
+  --cat-mind: #a78bfa;
+  --cat-skills: #60a5fa;
+  --cat-health: #fb923c;
+  --cat-goals: #fbbf24;
+
+  --radius: 10px;
+  --radius-sm: 6px;
+  --font: 'DM Sans', sans-serif;
+  --mono: 'DM Mono', monospace;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: var(--font);
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  line-height: 1.5;
+}
+
+/* ── HEADER ── */
+.site-header {
+  border-bottom: 1px solid var(--border);
+  padding: 0 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 56px;
+  position: sticky;
+  top: 0;
+  background: rgba(15,15,17,0.92);
+  backdrop-filter: blur(12px);
+  z-index: 100;
+}
+.logo {
+  font-family: var(--mono);
+  font-size: 14px;
+  color: var(--text);
+  letter-spacing: -0.3px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.logo-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 10px var(--accent);
+  animation: pulse 2s infinite;
+}
+@keyframes pulse {
+  0%,100% { opacity:1; transform:scale(1); }
+  50% { opacity:0.6; transform:scale(0.85); }
+}
+.sync-status {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--text3);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.sync-dot {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--text3);
+  transition: background 0.3s;
+}
+.sync-dot.synced { background: var(--green); }
+.sync-dot.syncing { background: var(--amber); animation: pulse 1s infinite; }
+.sync-dot.error { background: var(--red); }
+
+/* ── SETUP MODAL ── */
+.modal-overlay {
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,0.8);
+  backdrop-filter: blur(6px);
+  z-index: 999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+.modal-overlay.hidden { display: none; }
+.modal {
+  background: var(--bg2);
+  border: 1px solid var(--border2);
+  border-radius: 16px;
+  padding: 32px;
+  max-width: 520px;
+  width: 100%;
+}
+.modal h2 {
+  font-size: 22px;
+  font-weight: 600;
+  margin-bottom: 8px;
+  color: var(--text);
+}
+.modal p {
+  font-size: 14px;
+  color: var(--text2);
+  margin-bottom: 20px;
+  line-height: 1.6;
+}
+.modal-steps {
+  background: var(--bg3);
+  border-radius: var(--radius);
+  padding: 16px 20px;
+  margin-bottom: 24px;
+  border: 1px solid var(--border);
+}
+.modal-step {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 6px 0;
+}
+.step-num {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--accent);
+  background: var(--accent-dim);
+  width: 20px; height: 20px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+.step-text { font-size: 13px; color: var(--text2); line-height: 1.5; }
+.step-text a { color: var(--accent); text-decoration: none; }
+.step-text a:hover { text-decoration: underline; }
+.step-text code {
+  font-family: var(--mono);
+  font-size: 11px;
+  background: var(--bg);
+  padding: 1px 5px;
+  border-radius: 3px;
+  color: var(--text);
+}
+.modal input[type="text"] {
+  width: 100%;
+  background: var(--bg3);
+  border: 1px solid var(--border2);
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 13px;
+  padding: 10px 14px;
+  margin-bottom: 10px;
+  outline: none;
+  transition: border-color 0.2s;
+}
+.modal input[type="text"]:focus { border-color: var(--accent); }
+.modal input[type="text"]::placeholder { color: var(--text3); }
+.modal-actions { display: flex; gap: 8px; }
+.btn {
+  padding: 10px 20px;
+  border-radius: var(--radius-sm);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  border: none;
+  transition: all 0.15s;
+  font-family: var(--font);
+}
+.btn-primary {
+  background: var(--accent);
+  color: #0f0f11;
+  flex: 1;
+}
+.btn-primary:hover { opacity: 0.85; }
+.btn-ghost {
+  background: var(--bg3);
+  color: var(--text2);
+  border: 1px solid var(--border2);
+}
+.btn-ghost:hover { color: var(--text); border-color: var(--text3); }
+.modal-error {
+  font-size: 12px;
+  color: var(--red);
+  margin-top: -4px;
+  margin-bottom: 10px;
+  display: none;
+}
+
+/* ── MAIN LAYOUT ── */
+.app { max-width: 960px; margin: 0 auto; padding: 28px 20px; }
+
+/* ── STATS ── */
+.stats-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin-bottom: 24px;
+}
+.stat-card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px 18px;
+  position: relative;
+  overflow: hidden;
+}
+.stat-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  background: var(--accent);
+  opacity: 0.4;
+}
+.stat-label { font-size: 11px; color: var(--text3); text-transform: uppercase; letter-spacing: 0.8px; font-family: var(--mono); margin-bottom: 6px; }
+.stat-val { font-size: 28px; font-weight: 600; color: var(--text); line-height: 1; margin-bottom: 4px; }
+.stat-sub { font-size: 11px; color: var(--text3); font-family: var(--mono); }
+
+/* ── LEGEND ── */
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--text2);
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 4px 10px;
+}
+.legend-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+
+/* ── TABS ── */
+.month-tabs {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+}
+.tab-btn {
+  padding: 7px 18px;
+  font-size: 13px;
+  font-family: var(--font);
+  font-weight: 500;
+  border: 1px solid var(--border2);
+  border-radius: 20px;
+  background: transparent;
+  color: var(--text2);
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.tab-btn:hover:not(.active) { color: var(--text); border-color: var(--text3); }
+.tab-btn.active {
+  background: var(--accent);
+  color: #0f0f11;
+  border-color: var(--accent);
+  font-weight: 600;
+}
+
+.view-tabs {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 18px;
+}
+.view-btn {
+  padding: 6px 14px;
+  font-size: 12px;
+  font-family: var(--mono);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text3);
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.view-btn:hover:not(.active) { color: var(--text2); border-color: var(--border2); }
+.view-btn.active {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--accent-dim);
+}
+
+/* ── WEEK VIEW ── */
+.week-grid { display: grid; gap: 8px; }
+.week-row {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  transition: border-color 0.2s;
+}
+.week-row:hover { border-color: var(--border2); }
+.week-header {
+  padding: 12px 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  cursor: pointer;
+  user-select: none;
+  background: var(--bg3);
+}
+.week-label {
+  font-size: 13px;
+  font-weight: 500;
+  font-family: var(--mono);
+  color: var(--text);
+}
+.week-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.week-bar-bg {
+  width: 90px; height: 4px;
+  background: var(--border2);
+  border-radius: 2px;
+  overflow: hidden;
+}
+.week-bar-fill {
+  height: 100%;
+  border-radius: 2px;
+  background: var(--accent);
+  transition: width 0.4s ease;
+}
+.week-pct {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--text2);
+  min-width: 34px;
+  text-align: right;
+}
+.chevron {
+  color: var(--text3);
+  font-size: 14px;
+  transition: transform 0.2s;
+  line-height: 1;
+}
+.chevron.open { transform: rotate(90deg); }
+
+.days-wrap { display: none; }
+.days-wrap.open { display: block; }
+.days-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+}
+.day-col {
+  border-right: 1px solid var(--border);
+  padding: 10px 8px;
+}
+.day-col:last-child { border-right: none; }
+.day-name {
+  font-size: 10px;
+  font-weight: 600;
+  font-family: var(--mono);
+  color: var(--text3);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 3px;
+}
+.day-name.today-label { color: var(--accent); }
+.day-date {
+  font-size: 11px;
+  color: var(--text3);
+  font-family: var(--mono);
+  margin-bottom: 8px;
+}
+.task-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 5px;
+  margin-bottom: 5px;
+  cursor: pointer;
+}
+.task-item:hover .task-cb { border-color: var(--accent); }
+.task-cat-dot { width: 5px; height: 5px; border-radius: 50%; flex-shrink: 0; margin-top: 4px; }
+.task-cb {
+  width: 13px; height: 13px;
+  border: 1.5px solid var(--border2);
+  border-radius: 3px;
+  flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  margin-top: 1px;
+  transition: all 0.15s;
+}
+.task-cb.done {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.task-cb.done::after {
+  content: '✓';
+  font-size: 8px;
+  color: #0f0f11;
+  line-height: 1;
+  font-weight: 700;
+}
+.task-text {
+  font-size: 11px;
+  color: var(--text);
+  line-height: 1.4;
+  transition: color 0.15s;
+}
+.task-text.done {
+  text-decoration: line-through;
+  color: var(--text3);
+}
+
+/* ── MONTHLY VIEW ── */
+.monthly-view { display: grid; gap: 12px; }
+.month-section {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+.month-header {
+  padding: 14px 18px;
+  background: var(--bg3);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.month-title { font-size: 14px; font-weight: 600; color: var(--text); }
+.month-stat { font-family: var(--mono); font-size: 12px; color: var(--text2); }
+.cal-dow-row {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  background: var(--bg3);
+  border-bottom: 1px solid var(--border);
+}
+.cal-dow {
+  padding: 7px 4px;
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--text3);
+  text-transform: uppercase;
+  text-align: center;
+}
+.calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 1px;
+  background: var(--border);
+}
+.cal-cell {
+  background: var(--bg2);
+  padding: 7px;
+  min-height: 66px;
+}
+.cal-cell.empty { background: var(--bg); }
+.cal-day-num {
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text3);
+  margin-bottom: 4px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px; height: 18px;
+}
+.cal-day-num.today {
+  background: var(--accent);
+  color: #0f0f11;
+  border-radius: 50%;
+  font-weight: 700;
+}
+.cal-dot-row { display: flex; gap: 2px; flex-wrap: wrap; }
+.cal-dot { width: 5px; height: 5px; border-radius: 50%; }
+
+/* ── PROGRESS VIEW ── */
+.progress-card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+  margin-bottom: 12px;
+}
+.progress-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 16px;
+  font-family: var(--mono);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+.prog-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+.prog-name { font-size: 13px; color: var(--text); min-width: 140px; }
+.prog-bar-bg {
+  flex: 1;
+  height: 6px;
+  background: var(--border2);
+  border-radius: 3px;
+  overflow: hidden;
+}
+.prog-bar-fill {
+  height: 100%;
+  border-radius: 3px;
+  transition: width 0.5s ease;
+}
+.prog-pct {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--text2);
+  min-width: 36px;
+  text-align: right;
+}
+
+/* ── LOADING ── */
+.loading-overlay {
+  position: fixed; inset: 0;
+  background: var(--bg);
+  z-index: 998;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 16px;
+}
+.loading-overlay.hidden { display: none; }
+.loading-spinner {
+  width: 36px; height: 36px;
+  border: 2px solid var(--border2);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.loading-text { font-family: var(--mono); font-size: 13px; color: var(--text3); }
+
+/* ── RESPONSIVE ── */
+@media (max-width: 640px) {
+  .stats-row { grid-template-columns: repeat(2, 1fr); }
+  .days-grid { grid-template-columns: 1fr 1fr; }
+  .day-col { border-right: none; border-bottom: 1px solid var(--border); }
+  .day-col:last-child { border-bottom: none; }
+}
+</style>
+</head>
+<body>
+
+<!-- Loading -->
+<div class="loading-overlay" id="loadingOverlay">
+  <div class="loading-spinner"></div>
+  <div class="loading-text">connecting to database…</div>
+</div>
+
+<!-- Firebase Setup Modal -->
+<div class="modal-overlay" id="setupModal">
+  <div class="modal">
+    <h2>🔥 Connect your database</h2>
+    <p>This planner uses Firebase Firestore to save your progress permanently — even if you close the browser, switch devices, or clear your cache. It's completely free and takes ~3 minutes to set up.</p>
+
+    <div class="modal-steps">
+      <div class="modal-step">
+        <div class="step-num">1</div>
+        <div class="step-text">Go to <a href="https://console.firebase.google.com" target="_blank">console.firebase.google.com</a> → Create a project (name it anything, disable Google Analytics)</div>
+      </div>
+      <div class="modal-step">
+        <div class="step-num">2</div>
+        <div class="step-text">Click <strong>Firestore Database</strong> → Create database → Start in <strong>test mode</strong> → Choose any region</div>
+      </div>
+      <div class="modal-step">
+        <div class="step-num">3</div>
+        <div class="step-text">Go to <strong>Project Settings</strong> (gear icon) → <strong>General</strong> → scroll to <em>Your apps</em> → click <strong>&lt;/&gt;</strong> (Web app)</div>
+      </div>
+      <div class="modal-step">
+        <div class="step-num">4</div>
+        <div class="step-text">Copy the values from <code>firebaseConfig</code> and paste them below</div>
+      </div>
+    </div>
+
+    <input type="text" id="cfg_apiKey" placeholder="apiKey (e.g. AIzaSy...)" />
+    <input type="text" id="cfg_authDomain" placeholder="authDomain (e.g. myapp.firebaseapp.com)" />
+    <input type="text" id="cfg_projectId" placeholder="projectId (e.g. my-planner-abc12)" />
+    <div class="modal-error" id="setupError">Could not connect. Double-check your values and make sure Firestore is enabled.</div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="useLocalMode()">Use local storage instead</button>
+      <button class="btn btn-primary" onclick="connectFirebase()">Connect Firebase</button>
+    </div>
+  </div>
+</div>
+
+<!-- Header -->
+<header class="site-header">
+  <div class="logo">
+    <span class="logo-dot"></span>
+    daily planner
+  </div>
+  <div class="sync-status">
+    <span class="sync-dot" id="syncDot"></span>
+    <span id="syncText">—</span>
+  </div>
+</header>
+
+<!-- App -->
+<main class="app">
+  <div class="stats-row" id="statsGrid"></div>
+  <div class="legend" id="legend"></div>
+  <div class="month-tabs" id="monthTabs"></div>
+  <div class="view-tabs">
+    <button class="view-btn active" onclick="setView('weekly',this)">weekly</button>
+    <button class="view-btn" onclick="setView('monthly',this)">calendar</button>
+    <button class="view-btn" onclick="setView('progress',this)">progress</button>
+  </div>
+  <div id="weeklyView"></div>
+  <div id="monthlyView" style="display:none"></div>
+  <div id="progressView" style="display:none"></div>
+</main>
+
+<!-- Firebase SDK (compat) -->
+<script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-firestore-compat.js"></script>
+
+<script>
+// ═══════════════════════════════
+//   CONFIG & CONSTANTS
+// ═══════════════════════════════
+const START = new Date(2026, 3, 15);
+const DAYS  = 91;
+const today = new Date();
+
+const CATS = [
+  { id:'fitness', label:'Fitness',        color:'#34d399' },
+  { id:'mind',    label:'Mind & Focus',   color:'#a78bfa' },
+  { id:'skills',  label:'Skills',         color:'#60a5fa' },
+  { id:'health',  label:'Health & Care',  color:'#fb923c' },
+  { id:'goals',   label:'Goals & Review', color:'#fbbf24' },
+];
+
+const TASKS = [
+  { id:'run',      label:'Morning run (30 min)',      cat:'fitness', days:[0,1,2,3,4,5,6] },
+  { id:'workout',  label:'Strength workout',          cat:'fitness', days:[1,3,5] },
+  { id:'yoga',     label:'Yoga / stretch (15 min)',   cat:'fitness', days:[0,2,4,6] },
+  { id:'walk',     label:'Evening walk (20 min)',     cat:'fitness', days:[0,1,2,3,4,5,6] },
+  { id:'dsa',      label:'DSA problem (1 question)',  cat:'skills',  days:[0,1,2,3,4,5] },
+  { id:'code',     label:'Coding practice (45 min)', cat:'skills',  days:[0,1,2,3,4] },
+  { id:'read',     label:'Read (30 min)',             cat:'mind',    days:[0,1,2,3,4,5,6] },
+  { id:'meditate', label:'Meditation (10 min)',       cat:'mind',    days:[0,1,2,3,4,5,6] },
+  { id:'journal',  label:'Journaling (10 min)',       cat:'mind',    days:[0,2,4,6] },
+  { id:'water',    label:'Drink 2L water',            cat:'health',  days:[0,1,2,3,4,5,6] },
+  { id:'sleep',    label:'Sleep by 11 pm',            cat:'health',  days:[0,1,2,3,4,5,6] },
+  { id:'noscreen', label:'No screen 1 hr before bed', cat:'health', days:[0,1,2,3,4,5,6] },
+  { id:'review',   label:'Weekly review & goals',    cat:'goals',   days:[6] },
+  { id:'plan',     label:'Plan tomorrow\'s tasks',   cat:'goals',   days:[0,1,2,3,4,5,6] },
+];
+
+const MONTHS = [
+  { name:'April', start:0 },
+  { name:'May',   start:16 },
+  { name:'June',  start:46 },
+  { name:'July',  start:76 },
+];
+const MONTHS_FULL = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+const DOW = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+
+const catMap = {};
+CATS.forEach(c => catMap[c.id] = c);
+
+let currentMonth = 0;
+let currentView  = 'weekly';
+const numWeeks   = Math.ceil(DAYS / 7);
+
+// ═══════════════════════════════
+//   STATE & DB
+// ═══════════════════════════════
+let state  = {};
+let db     = null;
+let dbMode = null;   // 'firebase' | 'local'
+const COLL = 'planner_state';
+const DOC  = 'tasks';
+
+function setSyncStatus(mode) {
+  const dot  = document.getElementById('syncDot');
+  const text = document.getElementById('syncText');
+  dot.className = 'sync-dot';
+  if (mode === 'synced')  { dot.classList.add('synced');  text.textContent = 'synced'; }
+  else if (mode === 'syncing') { dot.classList.add('syncing'); text.textContent = 'syncing…'; }
+  else if (mode === 'local')  { text.textContent = 'local storage'; }
+  else if (mode === 'error')  { dot.classList.add('error'); text.textContent = 'sync error'; }
+  else { text.textContent = '—'; }
+}
+
+// ── Local storage fallback ──
+function useLocalMode() {
+  dbMode = 'local';
+  try { state = JSON.parse(localStorage.getItem('tp_state') || '{}'); } catch(e) { state = {}; }
+  document.getElementById('setupModal').classList.add('hidden');
+  document.getElementById('loadingOverlay').classList.add('hidden');
+  setSyncStatus('local');
+  render();
+}
+
+function saveLocal() {
+  try { localStorage.setItem('tp_state', JSON.stringify(state)); } catch(e) {}
+}
+
+// ── Firebase ──
+async function connectFirebase() {
+  const apiKey     = document.getElementById('cfg_apiKey').value.trim();
+  const authDomain = document.getElementById('cfg_authDomain').value.trim();
+  const projectId  = document.getElementById('cfg_projectId').value.trim();
+  const errEl      = document.getElementById('setupError');
+  errEl.style.display = 'none';
+  if (!apiKey || !authDomain || !projectId) {
+    errEl.textContent = 'Please fill in all three fields.';
+    errEl.style.display = 'block';
+    return;
+  }
+  try {
+    await initFirebase({ apiKey, authDomain, projectId, storageBucket:`${projectId}.appspot.com`, messagingSenderId:'', appId:'' });
+  } catch(e) {
+    errEl.textContent = 'Could not connect. Check your values and make sure Firestore is in test mode.';
+    errEl.style.display = 'block';
+  }
+}
+
+async function initFirebase(config) {
+  if (!firebase.apps.length) firebase.initializeApp(config);
+  db = firebase.firestore();
+  // test connection
+  const snap = await db.collection(COLL).doc(DOC).get();
+  state = snap.exists ? (snap.data().tasks || {}) : {};
+  // save config for future
+  localStorage.setItem('tp_fb_config', JSON.stringify(config));
+  dbMode = 'firebase';
+  document.getElementById('setupModal').classList.add('hidden');
+  document.getElementById('loadingOverlay').classList.add('hidden');
+  setSyncStatus('synced');
+  render();
+}
+
+async function saveFirebase() {
+  if (!db) return;
+  setSyncStatus('syncing');
+  try {
+    await db.collection(COLL).doc(DOC).set({ tasks: state, updatedAt: new Date().toISOString() });
+    setSyncStatus('synced');
+  } catch(e) {
+    setSyncStatus('error');
+  }
+}
+
+function saveState() {
+  if (dbMode === 'firebase') saveFirebase();
+  else saveLocal();
+}
+
+// ── Toggle task ──
+function toggle(offset, taskId) {
+  const k = `t_${dayKey(offset)}_${taskId}`;
+  state[k] = !state[k];
+  if (!state[k]) delete state[k];
+  saveState();
+  render();
+}
+
+// ═══════════════════════════════
+//   HELPERS
+// ═══════════════════════════════
+function getDate(offset) {
+  const d = new Date(START);
+  d.setDate(d.getDate() + offset);
+  return d;
+}
+function dayKey(offset) {
+  const d = getDate(offset);
+  return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
+}
+function isDone(offset, taskId) {
+  return !!state[`t_${dayKey(offset)}_${taskId}`];
+}
+function tasksForDay(dow) {
+  return TASKS.filter(t => t.days.includes(dow));
+}
+function dayProgress(offset) {
+  const dow   = getDate(offset).getDay();
+  const tasks = tasksForDay(dow);
+  if (!tasks.length) return { done:0, total:0, pct:0 };
+  const done = tasks.filter(t => isDone(offset, t.id)).length;
+  return { done, total:tasks.length, pct:Math.round(done/tasks.length*100) };
+}
+function weekProgress(wIdx) {
+  let done=0, total=0;
+  for (let d=0; d<7; d++) {
+    const o = wIdx*7+d;
+    if (o >= DAYS) break;
+    const p = dayProgress(o);
+    done += p.done; total += p.total;
+  }
+  return { done, total, pct: total ? Math.round(done/total*100) : 0 };
+}
+function catProgress() {
+  const res = {};
+  CATS.forEach(c => res[c.id] = { done:0, total:0 });
+  for (let o=0; o<DAYS; o++) {
+    const dow = getDate(o).getDay();
+    TASKS.forEach(t => {
+      if (t.days.includes(dow)) {
+        res[t.cat].total++;
+        if (isDone(o, t.id)) res[t.cat].done++;
+      }
+    });
+  }
+  return res;
+}
+function overallStats() {
+  let done=0, total=0, streak=0, maxStreak=0, cur=0;
+  for (let o=0; o<DAYS; o++) {
+    const p = dayProgress(o);
+    done += p.done; total += p.total;
+    if (p.total>0 && p.pct===100) { cur++; }
+    else { if (cur>maxStreak) maxStreak=cur; cur=0; }
+  }
+  if (cur>maxStreak) maxStreak=cur;
+  let todayOff = Math.floor((today - START) / 86400000);
+  let s = todayOff;
+  while (s >= 0) { const p=dayProgress(s); if (p.pct===100) streak++; else break; s--; }
+  return { done, total, pct: total ? Math.round(done/total*100) : 0, streak, maxStreak };
+}
+
+// ═══════════════════════════════
+//   RENDER
+// ═══════════════════════════════
+function setMonth(idx) {
+  currentMonth = idx;
+  document.querySelectorAll('.tab-btn').forEach((t,i) => t.classList.toggle('active', i===idx));
+  renderView();
+}
+function setView(v, el) {
+  currentView = v;
+  document.querySelectorAll('.view-btn').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('weeklyView').style.display  = v==='weekly'  ? 'block' : 'none';
+  document.getElementById('monthlyView').style.display = v==='monthly' ? 'block' : 'none';
+  document.getElementById('progressView').style.display= v==='progress'? 'block' : 'none';
+  renderView();
+}
+function renderView() {
+  if (currentView==='weekly')   renderWeekly();
+  else if (currentView==='monthly') renderMonthly();
+  else renderProgress();
+}
+
+function toggleWeek(w) {
+  document.getElementById('dw_'+w).classList.toggle('open');
+  document.getElementById('chv_'+w).classList.toggle('open');
+}
+function openWeek(w) {
+  const el=document.getElementById('dw_'+w), ch=document.getElementById('chv_'+w);
+  if (el) { el.classList.add('open'); ch.classList.add('open'); }
+}
+
+function renderWeekly() {
+  const m = MONTHS[currentMonth];
+  const mEnd = currentMonth < MONTHS.length-1 ? MONTHS[currentMonth+1].start-1 : DAYS-1;
+  const sw = Math.floor(m.start/7), ew = Math.floor(mEnd/7);
+  let html = '<div class="week-grid">';
+  for (let w=sw; w<=ew; w++) {
+    const wp = weekProgress(w);
+    const sd = getDate(w*7);
+    const ed = getDate(Math.min(w*7+6, DAYS-1));
+    html += `<div class="week-row">
+      <div class="week-header" onclick="toggleWeek(${w})">
+        <span class="week-label">week ${String(w+1).padStart(2,'0')} · ${sd.toLocaleDateString('en',{month:'short',day:'numeric'})} – ${ed.toLocaleDateString('en',{month:'short',day:'numeric'})}</span>
+        <span class="week-right">
+          <span class="week-bar-bg"><span class="week-bar-fill" style="width:${wp.pct}%"></span></span>
+          <span class="week-pct">${wp.pct}%</span>
+          <span class="chevron" id="chv_${w}">›</span>
+        </span>
+      </div>
+      <div class="days-wrap" id="dw_${w}"><div class="days-grid">`;
+    for (let d=0; d<7; d++) {
+      const offset = w*7+d;
+      if (offset >= DAYS) { html += '<div class="day-col"></div>'; continue; }
+      const dt  = getDate(offset);
+      const dow = dt.getDay();
+      const tasks = tasksForDay(dow);
+      const isToday = dt.toDateString() === today.toDateString();
+      html += `<div class="day-col">
+        <div class="day-name${isToday?' today-label':''}">${DOW[dow]}</div>
+        <div class="day-date">${dt.getDate()}/${dt.getMonth()+1}</div>`;
+      tasks.forEach(t => {
+        const done = isDone(offset, t.id);
+        const cat  = catMap[t.cat];
+        html += `<div class="task-item" onclick="toggle(${offset},'${t.id}');event.stopPropagation()">
+          <span class="task-cat-dot" style="background:${cat.color}"></span>
+          <span class="task-cb${done?' done':''}"></span>
+          <span class="task-text${done?' done':''}">${t.label}</span>
+        </div>`;
+      });
+      html += '</div>';
+    }
+    html += '</div></div></div>';
+  }
+  html += '</div>';
+  document.getElementById('weeklyView').innerHTML = html;
+  // auto-open today's week
+  const todayOff = Math.floor((today - START) / 86400000);
+  if (todayOff >= 0 && todayOff < DAYS) {
+    const tw = Math.floor(todayOff / 7);
+    if (tw >= sw && tw <= ew) setTimeout(() => openWeek(tw), 50);
+  }
+}
+
+function renderMonthly() {
+  const m    = MONTHS[currentMonth];
+  const mEnd = currentMonth < MONTHS.length-1 ? MONTHS[currentMonth+1].start-1 : DAYS-1;
+  let html   = '<div class="monthly-view">';
+  for (let offset = m.start; offset <= mEnd; ) {
+    const dt = getDate(offset);
+    const month = dt.getMonth(), year = dt.getFullYear();
+    const firstDow = new Date(year, month, 1).getDay();
+    const daysInM  = new Date(year, month+1, 0).getDate();
+    let done=0, total=0;
+    for (let dd=0; dd<daysInM; dd++) {
+      const o = offset + dd - (dt.getDate()-1);
+      if (o<0 || o>=DAYS) continue;
+      const p = dayProgress(o);
+      done += p.done; total += p.total;
+    }
+    const pct = total ? Math.round(done/total*100) : 0;
+    html += `<div class="month-section">
+      <div class="month-header">
+        <span class="month-title">${MONTHS_FULL[month]} ${year}</span>
+        <span class="month-stat">${done}/${total} · ${pct}%</span>
+      </div>
+      <div class="cal-dow-row">${DOW.map(d=>`<div class="cal-dow">${d}</div>`).join('')}</div>
+      <div class="calendar-grid">`;
+    for (let e=0; e<firstDow; e++) html += '<div class="cal-cell empty"></div>';
+    for (let day=1; day<=daysInM; day++) {
+      const o = offset + day - dt.getDate();
+      if (o<0 || o>=DAYS) { html += `<div class="cal-cell"><div class="cal-day-num">${day}</div></div>`; continue; }
+      const isToday = getDate(o).toDateString() === today.toDateString();
+      const dayTasks = tasksForDay(getDate(o).getDay());
+      html += `<div class="cal-cell">
+        <div class="cal-day-num${isToday?' today':''}">${day}</div>
+        <div class="cal-dot-row">`;
+      dayTasks.slice(0,6).forEach(t => {
+        const d = isDone(o, t.id);
+        html += `<span class="cal-dot" style="background:${d ? catMap[t.cat].color : '#2a2a33'}" title="${t.label}"></span>`;
+      });
+      if (dayTasks.length > 6) html += `<span style="font-size:9px;color:#55556a">+${dayTasks.length-6}</span>`;
+      html += '</div></div>';
+    }
+    const rem = (firstDow + daysInM) % 7;
+    if (rem) for (let e=0; e<7-rem; e++) html += '<div class="cal-cell empty"></div>';
+    html += '</div></div>';
+    offset += daysInM - dt.getDate() + 1;
+  }
+  html += '</div>';
+  document.getElementById('monthlyView').innerHTML = html;
+}
+
+function renderProgress() {
+  const cp = catProgress();
+  let html  = `<div class="progress-card"><div class="progress-title">by category</div>`;
+  CATS.forEach(c => {
+    const d = cp[c.id];
+    const pct = d.total ? Math.round(d.done/d.total*100) : 0;
+    html += `<div class="prog-row">
+      <span class="prog-name">${c.label}</span>
+      <span class="prog-bar-bg"><span class="prog-bar-fill" style="width:${pct}%;background:${c.color}"></span></span>
+      <span class="prog-pct">${pct}%</span>
+    </div>`;
+  });
+  html += '</div>';
+  html += `<div class="progress-card"><div class="progress-title">all 13 weeks</div>`;
+  for (let w=0; w<numWeeks; w++) {
+    const wp = weekProgress(w);
+    const sd = getDate(w*7);
+    html += `<div class="prog-row">
+      <span class="prog-name" style="font-size:12px;font-family:var(--mono)">wk ${String(w+1).padStart(2,'0')} · ${sd.toLocaleDateString('en',{month:'short',day:'numeric'})}</span>
+      <span class="prog-bar-bg"><span class="prog-bar-fill" style="width:${wp.pct}%;background:#a78bfa"></span></span>
+      <span class="prog-pct">${wp.pct}%</span>
+    </div>`;
+  }
+  html += '</div>';
+  document.getElementById('progressView').innerHTML = html;
+}
+
+function renderStats() {
+  const s = overallStats();
+  document.getElementById('statsGrid').innerHTML = `
+    <div class="stat-card"><div class="stat-label">Overall</div><div class="stat-val">${s.pct}%</div><div class="stat-sub">${s.done} / ${s.total} tasks</div></div>
+    <div class="stat-card"><div class="stat-label">Streak</div><div class="stat-val">${s.streak}</div><div class="stat-sub">days in a row</div></div>
+    <div class="stat-card"><div class="stat-label">Best streak</div><div class="stat-val">${s.maxStreak}</div><div class="stat-sub">days</div></div>
+    <div class="stat-card"><div class="stat-label">Days left</div><div class="stat-val">${Math.max(0, DAYS - Math.floor((today - START)/86400000) - 1)}</div><div class="stat-sub">of ${DAYS} total</div></div>
+  `;
+}
+
+function renderLegend() {
+  document.getElementById('legend').innerHTML = CATS.map(c =>
+    `<span class="legend-item"><span class="legend-dot" style="background:${c.color}"></span>${c.label}</span>`
+  ).join('');
+}
+
+function renderTabs() {
+  document.getElementById('monthTabs').innerHTML = MONTHS.map((m,i) =>
+    `<button class="tab-btn${i===currentMonth?' active':''}" onclick="setMonth(${i})">${m.name}</button>`
+  ).join('');
+}
+
+function render() {
+  renderStats();
+  renderLegend();
+  renderTabs();
+  renderView();
+}
+
+// ═══════════════════════════════
+//   BOOT
+// ═══════════════════════════════
+(async function boot() {
+  // Try saved Firebase config first
+  const saved = localStorage.getItem('tp_fb_config');
+  if (saved) {
+    try {
+      const config = JSON.parse(saved);
+      document.getElementById('cfg_apiKey').value     = config.apiKey || '';
+      document.getElementById('cfg_authDomain').value = config.authDomain || '';
+      document.getElementById('cfg_projectId').value  = config.projectId || '';
+      await initFirebase(config);
+      return;
+    } catch(e) {
+      localStorage.removeItem('tp_fb_config');
+    }
+  }
+  // Show setup
+  document.getElementById('loadingOverlay').classList.add('hidden');
+  document.getElementById('setupModal').classList.remove('hidden');
+})();
+</script>
+</body>
+</html>
